@@ -40,10 +40,10 @@ export default function Home() {
     catch (e) { setMessage(e instanceof Error ? e.message : "Account data unavailable."); }
     finally { setBusy(false); }
   }, []);
-  useEffect(() => { void loadStatus(); }, [loadStatus]);
+  useEffect(() => {\n    // The async request updates React state only after its network response.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    void loadStatus();\n  }, [loadStatus]);
   useEffect(() => {
     if (!connected) return;
-    void loadQuotes(); void loadCandles();
+    // These async requests update state after their network responses.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    void loadQuotes(); void loadCandles();
     const timer = window.setInterval(() => { void loadQuotes(); }, 15000);
     return () => window.clearInterval(timer);
   }, [connected, loadQuotes, loadCandles]);
