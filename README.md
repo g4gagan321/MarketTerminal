@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MarketTerminal
 
-## Getting Started
+A read-only trading intelligence workspace built with Next.js 16 and Zerodha Kite Connect. It does not place orders.
 
-First, run the development server:
+## Current implementation
+
+- Kite login redirect and request-token callback.
+- AES-256-GCM encrypted, HTTP-only session cookie.
+- Session status and disconnect endpoints.
+- REST quote snapshots for NIFTY 50, NIFTY BANK, INDIA VIX and SENSEX (15-second browser refresh while connected).
+- On-demand NIFTY 50 historical candles.
+- Read-only profile, holdings, positions and margin summary.
+- Responsive dashboard with explicit feed health and pending-feature states.
+
+## Server environment variables
+
+Configure only in local `.env.local` or Vercel Project Settings. Never commit secrets.
+
+- `KITE_API_KEY`
+- `KITE_API_SECRET`
+- `KITE_SESSION_SECRET` — recommended, random secret of at least 32 characters. If omitted, the API secret is used as the encryption-key source.
+
+Register this redirect URL in the Kite developer console:
+
+- Local: `http://localhost:3000/api/kite/callback`
+- Production: `https://YOUR-DOMAIN/api/kite/callback`
+
+The registered callback must exactly match the URL used by Kite.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Important limitations
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Quotes use REST polling, not Kite WebSocket streaming. Refreshing every 15 seconds is not tick-level data.
+- Option chain, IV/Greeks analytics, unified broker aggregation, database persistence, backtesting UI and AI interpretation are not implemented yet.
+- Historical candles are fetched on demand, not persisted.
+- The app is read-only; there are no order-placement endpoints.
+- Index availability depends on the instrument names exposed by the current Kite instrument master/account.
 
-## Learn More
+## Validate
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint` and `npm run build`. Test the OAuth flow locally before deploying. Vercel requires the three environment variables and the production callback URL.
