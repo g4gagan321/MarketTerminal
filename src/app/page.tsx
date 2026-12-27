@@ -55,9 +55,12 @@ export default function Home() {
   }, [connected, loadQuotes, loadCandles]);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search), state = p.get("kite");
-    if (state === "connected") setMessage("Kite connected. Loading market data…");
-    else if (state) setMessage(`Kite connection: ${state.replaceAll("_", " ")}. Check server configuration and retry.`);
+    const timer = window.setTimeout(() => {
+      if (state === "connected") setMessage("Kite connected. Loading market data…");
+      else if (state) setMessage("Kite connection: " + state.replaceAll("_", " ") + ". Check server configuration and retry.");
+    }, 0);
     if (state) window.history.replaceState({}, "", "/");
+    return () => window.clearTimeout(timer);
   }, []);
   const chartPoints = useMemo(() => {
     if (!candles.length) return "";
